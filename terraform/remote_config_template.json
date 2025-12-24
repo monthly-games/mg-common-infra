@@ -1,0 +1,175 @@
+{
+  "$schema": "https://firebase.google.com/docs/remote-config",
+  "description": "MG Games Remote Config 기본 템플릿",
+  "version": "1.0.0",
+  "last_updated": "2024-12",
+  "conditions": [
+    {
+      "name": "ios_users",
+      "expression": "device.os == 'ios'",
+      "tagColor": "BLUE"
+    },
+    {
+      "name": "android_users",
+      "expression": "device.os == 'android'",
+      "tagColor": "GREEN"
+    },
+    {
+      "name": "premium_users",
+      "expression": "app.userProperty['vip_tier'] != 'none'",
+      "tagColor": "PURPLE"
+    },
+    {
+      "name": "new_users",
+      "expression": "app.userProperty['days_since_install'] <= '7'",
+      "tagColor": "ORANGE"
+    },
+    {
+      "name": "korea_region",
+      "expression": "device.country in ['kr', 'KR']",
+      "tagColor": "CYAN"
+    },
+    {
+      "name": "beta_testers",
+      "expression": "percent('beta_testers') <= 10",
+      "tagColor": "BROWN"
+    }
+  ],
+  "parameters": {
+    "feature_flags": {
+      "defaultValue": {
+        "value": "{\"new_tutorial_enabled\":false,\"seasonal_event_active\":false,\"maintenance_mode\":false,\"force_update_enabled\":false,\"ad_free_trial_enabled\":false}"
+      },
+      "description": "기능 플래그 설정",
+      "valueType": "JSON"
+    },
+    "game_balance": {
+      "defaultValue": {
+        "value": "{\"gold_multiplier\":1.0,\"exp_multiplier\":1.0,\"energy_regen_minutes\":5,\"daily_reward_gems\":50,\"max_energy\":100,\"initial_gold\":1000}"
+      },
+      "description": "게임 밸런스 설정",
+      "valueType": "JSON"
+    },
+    "monetization_settings": {
+      "defaultValue": {
+        "value": "{\"interstitial_interval_seconds\":180,\"rewarded_cooldown_seconds\":30,\"banner_refresh_seconds\":60,\"iap_sale_enabled\":false,\"iap_sale_discount_percent\":0}"
+      },
+      "conditionalValues": {
+        "premium_users": {
+          "value": "{\"interstitial_interval_seconds\":300,\"rewarded_cooldown_seconds\":15,\"banner_refresh_seconds\":90,\"iap_sale_enabled\":false,\"iap_sale_discount_percent\":0}"
+        },
+        "new_users": {
+          "value": "{\"interstitial_interval_seconds\":300,\"rewarded_cooldown_seconds\":60,\"banner_refresh_seconds\":60,\"iap_sale_enabled\":true,\"iap_sale_discount_percent\":30}"
+        }
+      },
+      "description": "수익화 설정",
+      "valueType": "JSON"
+    },
+    "app_settings": {
+      "defaultValue": {
+        "value": "{\"min_version_android\":\"1.0.0\",\"min_version_ios\":\"1.0.0\",\"force_update_url_android\":\"https://play.google.com/store/apps/details?id=com.monthlygames.gameXXXX\",\"force_update_url_ios\":\"https://apps.apple.com/app/idXXXXXXXXXX\",\"maintenance_message\":\"\",\"support_email\":\"support@monthlygames.com\"}"
+      },
+      "description": "앱 기본 설정",
+      "valueType": "JSON"
+    },
+    "ui_config": {
+      "defaultValue": {
+        "value": "{\"show_rate_dialog_after_levels\":5,\"rate_dialog_cooldown_days\":7,\"show_newsletter_popup\":false,\"dark_mode_enabled\":false,\"haptic_feedback_default\":true}"
+      },
+      "description": "UI 설정",
+      "valueType": "JSON"
+    },
+    "notification_settings": {
+      "defaultValue": {
+        "value": "{\"energy_full_notification\":true,\"daily_reward_reminder\":true,\"event_notification\":true,\"promotional_notification\":true,\"quiet_hours_start\":22,\"quiet_hours_end\":8}"
+      },
+      "description": "푸시 알림 설정",
+      "valueType": "JSON"
+    },
+    "ab_test_config": {
+      "defaultValue": {
+        "value": "{\"onboarding_variant\":\"control\",\"shop_layout_variant\":\"control\",\"ad_frequency_variant\":\"control\"}"
+      },
+      "conditionalValues": {
+        "beta_testers": {
+          "value": "{\"onboarding_variant\":\"variant_b\",\"shop_layout_variant\":\"variant_a\",\"ad_frequency_variant\":\"variant_a\"}"
+        }
+      },
+      "description": "A/B 테스트 설정",
+      "valueType": "JSON"
+    },
+    "event_config": {
+      "defaultValue": {
+        "value": "{\"current_event_id\":\"\",\"event_start_date\":\"\",\"event_end_date\":\"\",\"event_rewards_multiplier\":1.0,\"event_banner_url\":\"\"}"
+      },
+      "description": "이벤트 설정",
+      "valueType": "JSON"
+    },
+    "gacha_rates": {
+      "defaultValue": {
+        "value": "{\"common_rate\":0.60,\"rare_rate\":0.25,\"epic_rate\":0.10,\"legendary_rate\":0.04,\"mythic_rate\":0.01,\"pity_threshold\":90}"
+      },
+      "description": "가챠 확률 설정 (Level A 게임용)",
+      "valueType": "JSON"
+    },
+    "social_config": {
+      "defaultValue": {
+        "value": "{\"invite_reward_gems\":100,\"max_daily_gifts\":10,\"friend_limit\":100,\"guild_create_cost\":1000}"
+      },
+      "description": "소셜 기능 설정",
+      "valueType": "JSON"
+    },
+    "debug_settings": {
+      "defaultValue": {
+        "value": "{\"verbose_logging\":false,\"show_debug_menu\":false,\"skip_tutorial_enabled\":false,\"unlimited_currency\":false}"
+      },
+      "conditionalValues": {
+        "beta_testers": {
+          "value": "{\"verbose_logging\":true,\"show_debug_menu\":true,\"skip_tutorial_enabled\":true,\"unlimited_currency\":false}"
+        }
+      },
+      "description": "디버그 설정",
+      "valueType": "JSON"
+    }
+  },
+  "parameterGroups": {
+    "Feature Flags": {
+      "description": "기능 온/오프 스위치",
+      "parameters": ["feature_flags"]
+    },
+    "Game Balance": {
+      "description": "게임 밸런스 수치",
+      "parameters": ["game_balance", "gacha_rates"]
+    },
+    "Monetization": {
+      "description": "수익화 관련 설정",
+      "parameters": ["monetization_settings"]
+    },
+    "App Configuration": {
+      "description": "앱 일반 설정",
+      "parameters": ["app_settings", "ui_config", "notification_settings"]
+    },
+    "Experiments": {
+      "description": "A/B 테스트 및 실험",
+      "parameters": ["ab_test_config"]
+    },
+    "Live Operations": {
+      "description": "라이브 운영 설정",
+      "parameters": ["event_config", "social_config"]
+    },
+    "Development": {
+      "description": "개발/테스트용 설정",
+      "parameters": ["debug_settings"]
+    }
+  },
+  "usage_guide": {
+    "flutter_example": "// Remote Config 사용 예시\nimport 'package:firebase_remote_config/firebase_remote_config.dart';\n\nfinal remoteConfig = FirebaseRemoteConfig.instance;\nawait remoteConfig.fetchAndActivate();\n\n// JSON 파라미터 파싱\nfinal monetization = jsonDecode(\n  remoteConfig.getString('monetization_settings')\n);\nfinal adInterval = monetization['interstitial_interval_seconds'] as int;",
+    "update_frequency": "기본: 12시간, 개발: 1분 (setConfigSettings로 조정)",
+    "best_practices": [
+      "중요 설정은 기본값을 보수적으로 설정",
+      "A/B 테스트는 조건부 값 활용",
+      "긴급 패치는 force_update 활용",
+      "변경 전 항상 미리보기로 확인"
+    ]
+  }
+}
